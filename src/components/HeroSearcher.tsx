@@ -369,7 +369,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
       </div>
 
       {/* Results & Radar Map Split */}
-      <div className="relative z-10 mt-5 grid h-auto min-w-0 grid-cols-1 gap-5 overflow-visible lg:h-[64vh] lg:min-h-[480px] lg:max-h-[660px] lg:grid-cols-12 lg:items-stretch lg:overflow-hidden">
+      <div className="relative z-10 mt-5 grid h-auto min-w-0 grid-cols-1 gap-5 overflow-visible lg:h-[580px] lg:grid-cols-12 lg:items-stretch lg:overflow-hidden">
         {/* Left Column: Filters + Result Cards */}
         <div
           className={`flex min-w-0 flex-col gap-3.5 lg:col-span-5 lg:h-full lg:overflow-hidden ${mobileView === 'mapa' ? 'hidden lg:flex' : 'flex'
@@ -469,7 +469,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
           </div>
 
           {/* Result Cards with internal scroll synced to map */}
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1.5">
+          <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1.5">
             {filteredOffers.length === 0 ? (
               <div className="rounded-2xl glass-card p-6 text-center space-y-3">
                 <p className="text-sm text-[#475569]">
@@ -501,7 +501,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
                     <SpotlightCard
                       active={isSelected}
                       onClick={() => setSelectedId(offer.id)}
-                      className="cursor-pointer p-3.5"
+                      className="cursor-pointer p-3"
                     >
                       <div className="flex items-start justify-between gap-2 sm:gap-3">
                         <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3">
