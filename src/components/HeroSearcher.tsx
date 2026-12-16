@@ -79,6 +79,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
   const [vehicleDetectedText, setVehicleDetectedText] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const isFirstRender = useRef(true);
 
   const currentBrandModels = VEHICLES_CATALOG[brand];
   const currentModelSpec =
@@ -138,6 +139,10 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
   };
 
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
     const el = cardRefs.current[selectedId];
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
