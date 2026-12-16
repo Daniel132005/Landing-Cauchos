@@ -39,6 +39,8 @@ const MapFlyController: React.FC<{
     };
   }, [map]);
 
+  const prevSelectedIdRef = React.useRef<string | null>(selectedOffer?.id ?? null);
+
   useEffect(() => {
     const container = map.getContainer();
     if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
@@ -46,9 +48,13 @@ const MapFlyController: React.FC<{
     if (gpsTriggerCount > 0 && Number.isFinite(userLocation[0]) && Number.isFinite(userLocation[1])) {
       map.flyTo(userLocation, 14, { duration: 0.85, easeLinearity: 0.25 });
     }
-  }, [gpsTriggerCount, userLocation, map]);
+  }, [gpsTriggerCount, map]);
 
   useEffect(() => {
+    const nextId = selectedOffer?.id ?? null;
+    if (nextId === prevSelectedIdRef.current) return;
+    prevSelectedIdRef.current = nextId;
+
     const container = map.getContainer();
     if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
 
@@ -57,10 +63,8 @@ const MapFlyController: React.FC<{
         duration: 0.85,
         easeLinearity: 0.25,
       });
-    } else if (Number.isFinite(userLocation[0]) && Number.isFinite(userLocation[1])) {
-      map.flyTo(userLocation, 13, { duration: 0.7 });
     }
-  }, [selectedOffer, userLocation, map]);
+  }, [selectedOffer, map]);
 
   return null;
 };
@@ -202,11 +206,13 @@ export const RadarMap: React.FC<RadarMapProps> = ({
         </div>
 
         <button
+          type="button"
           onClick={onRequestGps}
           title="Centrar en mi ubicación GPS real"
-          className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl glass-pill text-[#475569] transition-colors hover:text-[#0047FF] cursor-pointer"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full glass-pill px-3 py-1.5 font-mono-tech text-[11px] font-semibold text-[#0F1115] transition-colors hover:border-[#0047FF]/40 hover:text-[#0047FF] cursor-pointer"
         >
-          <Crosshair className="h-4 w-4" />
+          <Crosshair className="h-3.5 w-3.5 text-[#0047FF]" />
+          Mi ubicación
         </button>
       </div>
 
