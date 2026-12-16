@@ -365,28 +365,6 @@ export const ScrollytellingAbout: React.FC = () => {
           <p className="text-xs font-medium text-[#94A3B8]">Distancia Media</p>
         </div>
       </div>
-
-      {/* High-Contrast Typographic Marquee */}
-      <div className="mt-12 overflow-hidden border-y border-[#0F1115]/15 py-4">
-        <div
-          ref={marqueeRef}
-          className="flex w-max items-center gap-8 whitespace-nowrap font-display text-2xl font-bold uppercase tracking-[0.12em] text-[#0F1115]/[0.14] sm:text-4xl gpu-accelerated"
-        >
-          <span>TELEMETRÍA EN VIVO</span>
-          <span className="text-[#0047FF]/60">•</span>
-          <span>INVENTARIO VERIFICADO</span>
-          <span className="text-[#0047FF]/60">•</span>
-          <span>PRECIO REAL SIN SOBRECOSTOS</span>
-          <span className="text-[#0047FF]/60">•</span>
-          <span>CARACAS GPS</span>
-          <span className="text-[#0047FF]/60">•</span>
-          <span>TELEMETRÍA EN VIVO</span>
-          <span className="text-[#0047FF]/60">•</span>
-          <span>INVENTARIO VERIFICADO</span>
-          <span className="text-[#0047FF]/60">•</span>
-          <span>PRECIO REAL SIN SOBRECOSTOS</span>
-        </div>
-      </div>
     </section>
   );
 };

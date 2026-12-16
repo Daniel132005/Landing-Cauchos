@@ -1,16 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, X, PlusCircle } from 'lucide-react';
-import { MagneticButton } from './MagneticButton';
+import { Menu, X, MessageCircle } from 'lucide-react';
+import { WHATSAPP_NUMBER } from '../data/tiresData';
 
 interface NavbarProps {
-  onOpenPartnerModal: () => void;
   onNavigate: (id: string) => void;
   gpsStatus: 'default' | 'active' | 'denied';
   onRequestGps: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  onOpenPartnerModal,
   onNavigate,
   gpsStatus,
   onRequestGps,
@@ -123,13 +121,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          <MagneticButton
-            onClick={onOpenPartnerModal}
-            className="hidden items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F1F5F9] px-3.5 py-2 text-xs font-semibold text-[#1E293B] shadow-xs transition-colors hover:bg-white md:inline-flex"
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+              'Hola CAUCHOTRACK, quiero cotizar cauchos directo de galpón.'
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden items-center gap-1.5 rounded-xl bg-[#10B981] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#059669] md:inline-flex"
           >
-            <PlusCircle className="h-3.5 w-3.5 text-[#0047FF]" />
-            Registrar Cauchera Aliada
-          </MagneticButton>
+            <MessageCircle className="h-3.5 w-3.5" />
+            Cotizar por WhatsApp
+          </a>
 
           {/* Mobile Menu Toggle */}
           <button
@@ -161,16 +163,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {link.label}
               </button>
             ))}
-            <button
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenPartnerModal();
-              }}
-              className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-[#0F1115] px-4 py-2.5 text-xs font-semibold text-white"
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                'Hola CAUCHOTRACK, quiero cotizar cauchos directo de galpón.'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 py-2.5 text-xs font-bold text-white"
             >
-              <PlusCircle className="h-4 w-4 text-[#0047FF]" />
-              Registrar Cauchera Aliada
-            </button>
+              <MessageCircle className="h-4 w-4" />
+              Cotizar por WhatsApp
+            </a>
           </div>
         </div>
       )}

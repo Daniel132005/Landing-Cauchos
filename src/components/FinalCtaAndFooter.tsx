@@ -1,16 +1,14 @@
 import React from 'react';
-import { ArrowUpRight, PlusCircle, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
 import { WHATSAPP_NUMBER } from '../data/tiresData';
 
 interface FinalCtaAndFooterProps {
   onScrollToSearch: () => void;
-  onOpenPartnerModal: () => void;
 }
 
 export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
   onScrollToSearch,
-  onOpenPartnerModal,
 }) => {
   return (
     <>
@@ -42,13 +40,17 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
                 <ArrowUpRight className="h-4 w-4" />
               </MagneticButton>
 
-              <MagneticButton
-                onClick={onOpenPartnerModal}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5 text-sm font-semibold text-[#1E293B] hover:bg-white"
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                  'Hola CAUCHOTRACK, quiero cotizar cauchos directo de galpón.'
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#10B981] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#059669]"
               >
-                <PlusCircle className="h-4 w-4 text-[#0047FF]" />
-                Afiliar mi cauchera
-              </MagneticButton>
+                <MessageCircle className="h-4 w-4" />
+                Cotizar por WhatsApp
+              </a>
             </div>
           </div>
         </div>

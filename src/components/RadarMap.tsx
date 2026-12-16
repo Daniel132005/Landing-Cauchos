@@ -103,8 +103,9 @@ export const RadarMap: React.FC<RadarMapProps> = ({
     <div className="relative flex h-[520px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/90 bg-[#F4F6F9] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.08)] lg:h-full">
       {/* Real Interactive Leaflet Map */}
       <MapContainer
-        center={userLocation}
+        center={[10.4880, -66.8550]}
         zoom={13}
+        minZoom={12}
         zoomControl={false}
         attributionControl={true}
         className="absolute inset-0 z-0 h-full w-full"

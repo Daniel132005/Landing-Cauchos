@@ -7,19 +7,16 @@ import { TelemetryRuler } from './components/TelemetryRuler';
 import { Navbar } from './components/Navbar';
 import { HeroSearcher } from './components/HeroSearcher';
 import { ScrollytellingAbout } from './components/ScrollytellingAbout';
-import { HorizontalTireShowcase } from './components/HorizontalTireShowcase';
 import { BrakingTelemetrySection } from './components/BrakingTelemetrySection';
-import { LogisticsPathSection } from './components/LogisticsPathSection';
 import { WhyChooseUsBento } from './components/WhyChooseUsBento';
 import { FinalCtaAndFooter } from './components/FinalCtaAndFooter';
-import { ReserveModal, PartnerModal } from './components/TacticalModals';
+import { ReserveModal } from './components/TacticalModals';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const lenisRef = useRef<Lenis | null>(null);
   const [reserveOffer, setReserveOffer] = useState<TireOffer | null>(null);
-  const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<TireType>('Urbano');
   const [maxBudget, setMaxBudget] = useState(190);
   const [userLocation, setUserLocation] = useState<[number, number]>(CARACAS_CENTER);
@@ -102,7 +99,6 @@ export function App() {
 
       {/* Floating Glassmorphism Navbar */}
       <Navbar
-        onOpenPartnerModal={() => setPartnerModalOpen(true)}
         onNavigate={scrollToSection}
         gpsStatus={gpsStatus}
         onRequestGps={requestGps}
@@ -121,33 +117,24 @@ export function App() {
           onMaxBudgetChange={setMaxBudget}
         />
         <ScrollytellingAbout />
-        <HorizontalTireShowcase
-          onSelectCategory={(cat) => {
-            setActiveCategory(cat);
-            scrollToSection('buscador');
-          }}
-        />
         <BrakingTelemetrySection
           onFilterTier={(budget) => {
             setMaxBudget(budget);
             scrollToSection('buscador');
           }}
         />
-        <LogisticsPathSection />
         <WhyChooseUsBento />
         <FinalCtaAndFooter
           onScrollToSearch={() => scrollToSection('buscador')}
-          onOpenPartnerModal={() => setPartnerModalOpen(true)}
         />
       </main>
 
-      {/* Tactical Glassmorphism Modals */}
+      {/* Tactical Glassmorphism Modal */}
       <ReserveModal
         offer={reserveOffer}
         userLocation={userLocation}
         onClose={() => setReserveOffer(null)}
       />
-      <PartnerModal open={partnerModalOpen} onClose={() => setPartnerModalOpen(false)} />
     </div>
   );
 }
