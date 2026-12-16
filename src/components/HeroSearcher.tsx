@@ -78,6 +78,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
   const [year, setYear] = useState<string>('2006');
   const [vehicleDetectedText, setVehicleDetectedText] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [showAllOffers, setShowAllOffers] = useState(false);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const isFirstRender = useRef(true);
 
@@ -369,7 +370,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
       </div>
 
       {/* Results & Radar Map Split */}
-      <div className="relative z-10 mt-5 grid h-auto min-w-0 grid-cols-1 gap-5 overflow-visible lg:h-[580px] lg:grid-cols-12 lg:items-stretch lg:overflow-hidden">
+      <div className="relative z-10 mt-5 grid h-auto min-w-0 grid-cols-1 gap-5 overflow-visible lg:h-[620px] lg:grid-cols-12 lg:items-stretch lg:overflow-hidden">
         {/* Left Column: Filters + Result Cards */}
         <div
           className={`flex min-w-0 flex-col gap-3.5 lg:col-span-5 lg:h-full lg:overflow-hidden ${mobileView === 'mapa' ? 'hidden lg:flex' : 'flex'
@@ -488,7 +489,8 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
                 </a>
               </div>
             ) : (
-              filteredOffers.map((offer) => {
+              <>
+                {(showAllOffers ? filteredOffers : filteredOffers.slice(0, 3)).map((offer) => {
                 const isSelected = selectedOffer?.id === offer.id;
                 const isGalpon = offer.pointType === 'galpon';
                 return (
@@ -542,9 +544,22 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
                     </SpotlightCard>
                   </div>
                 );
-              })
+              })}
+              </>
             )}
           </div>
+
+          {filteredOffers.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setShowAllOffers(!showAllOffers)}
+              className="shrink-0 w-full rounded-xl border border-[#CBD5E1] bg-white/90 py-2.5 text-center font-mono-tech text-xs font-bold text-[#0047FF] shadow-xs transition-colors hover:bg-white cursor-pointer"
+            >
+              {showAllOffers
+                ? 'Mostrar solo las 3 principales ↑'
+                : `Ver ${filteredOffers.length - 3} opciones más ↓`}
+            </button>
+          )}
         </div>
 
         {/* Right Column: Interactive Light Radar Map */}
