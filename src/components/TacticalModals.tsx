@@ -258,3 +258,75 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ open, onClose }) => 
     </div>
   );
 };
+
+interface TireMeasureGuideModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export const TireMeasureGuideModal: React.FC<TireMeasureGuideModalProps> = ({ open, onClose }) => {
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1115]/40 p-4 backdrop-blur-sm">
+      <div className="relative w-full max-w-md rounded-2xl glass-card p-6 shadow-2xl">
+        <button
+          onClick={onClose}
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#1E293B] cursor-pointer"
+          aria-label="Cerrar"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="space-y-4">
+          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-widest text-[#0047FF]">
+            MICRO-GUÍA VISUAL
+          </span>
+          <h3 className="font-display text-xl font-bold text-[#0F1115]">
+            ¿Dónde leer la medida de tu caucho?
+          </h3>
+          <p className="text-xs text-[#475569]">
+            Búscalo grabado en relieve en el costado lateral de goma de cualquiera de tus cauchos:
+          </p>
+
+          {/* Clean Vector Sidewall Diagram */}
+          <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4">
+            <div className="flex items-center justify-center gap-1 font-mono-tech text-2xl font-bold tracking-tight">
+              <span className="rounded-md bg-[#0047FF]/10 px-2 py-1 text-[#0047FF]">185</span>
+              <span className="text-[#94A3B8]">/</span>
+              <span className="rounded-md bg-[#059669]/10 px-2 py-1 text-[#059669]">60</span>
+              <span className="rounded-md bg-[#0F1115]/10 px-2 py-1 text-[#0F1115] ml-1">R14</span>
+            </div>
+
+            <div className="mt-4 space-y-2 text-xs">
+              <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 border border-slate-900/10">
+                <span className="font-mono-tech font-bold text-[#0047FF]">185</span>
+                <span className="text-[#475569]">Ancho de la banda en milímetros</span>
+              </div>
+              <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 border border-slate-900/10">
+                <span className="font-mono-tech font-bold text-[#059669]">60</span>
+                <span className="text-[#475569]">Altura del perfil (% del ancho)</span>
+              </div>
+              <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 border border-slate-900/10">
+                <span className="font-mono-tech font-bold text-[#0F1115]">R14</span>
+                <span className="text-[#475569]">Diámetro del rin en pulgadas</span>
+              </div>
+            </div>
+          </div>
+
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+              'Hola TIRETRACK, te envío una foto del costado de mi caucho para que me confirmes la medida exacta.'
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-[#F1F5F9] py-2.5 text-xs font-bold text-[#1E293B] transition-colors hover:bg-white"
+          >
+            <MessageCircle className="h-4 w-4 text-[#10B981]" />
+            Enviar foto de mi caucho por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+};

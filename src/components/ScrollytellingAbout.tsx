@@ -176,7 +176,7 @@ export const ScrollytellingAbout: React.FC = () => {
     <section
       id="quienes-somos"
       ref={sectionRef}
-      className="relative mx-auto mt-24 max-w-7xl border-t border-slate-900/10 px-3 pt-12 pb-12 sm:px-6 lg:pb-16 xl:pl-16"
+      className="relative z-20 clear-both border-t border-slate-900/10 pt-12"
     >
       {/* Asymmetric 2-Column Layout */}
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
@@ -337,7 +337,7 @@ export const ScrollytellingAbout: React.FC = () => {
       {/* High-Contrast Carbon Black Metrics Strip */}
       <div
         ref={metricsRef}
-        className="mt-16 grid grid-cols-2 gap-4 rounded-2xl bg-[#0F1115] p-6 text-white shadow-[0_20px_40px_-15px_rgba(15,23,42,0.28)] lg:grid-cols-4 lg:gap-6"
+        className="mt-10 grid grid-cols-2 gap-4 rounded-2xl bg-[#0F1115] p-6 text-white shadow-[0_20px_40px_-15px_rgba(15,23,42,0.28)] lg:grid-cols-4 lg:gap-6"
       >
         <div className="space-y-1 border-white/10 lg:border-r lg:pr-4">
           <AnimatedCounter target={140} prefix="+" triggered={metricsTriggered} />

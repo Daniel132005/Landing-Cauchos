@@ -98,10 +98,7 @@ export const BrakingTelemetrySection: React.FC<BrakingTelemetrySectionProps> = (
   const selectedSavings = (selectedTier.streetPrice - selectedTier.warehousePrice) * packSize;
 
   return (
-    <section
-      ref={sectionRef}
-      className="mx-auto max-w-7xl px-3 py-12 sm:px-6 lg:py-16 xl:pl-16"
-    >
+    <section ref={sectionRef} className="w-full">
       <div className="rounded-3xl glass-card p-6 sm:p-8 lg:p-10">
         {/* Header + Pack Toggle */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">

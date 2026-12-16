@@ -9,7 +9,7 @@ import { HeroSearcher } from './components/HeroSearcher';
 import { ScrollytellingAbout } from './components/ScrollytellingAbout';
 import { BrakingTelemetrySection } from './components/BrakingTelemetrySection';
 import { WhyChooseUsBento } from './components/WhyChooseUsBento';
-import { FinalCtaAndFooter } from './components/FinalCtaAndFooter';
+import { FinalCtaAndFooter, Footer } from './components/FinalCtaAndFooter';
 import { ReserveModal } from './components/TacticalModals';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -104,8 +104,8 @@ export function App() {
         onRequestGps={requestGps}
       />
 
-      {/* Main Content */}
-      <main className="relative z-10">
+      {/* Main Content with 8px-grid uniform vertical rhythm (space-y-16 = 64px) */}
+      <main className="relative z-10 mx-auto max-w-7xl space-y-16 px-4 pb-16 sm:px-6 lg:px-8 xl:pl-16">
         <HeroSearcher
           userLocation={userLocation}
           gpsStatus={gpsStatus}
@@ -128,6 +128,8 @@ export function App() {
           onScrollToSearch={() => scrollToSection('buscador')}
         />
       </main>
+
+      <Footer />
 
       {/* Tactical Glassmorphism Modal */}
       <ReserveModal

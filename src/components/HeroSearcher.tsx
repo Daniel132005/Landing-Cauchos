@@ -1,5 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, SlidersHorizontal, Map as MapIcon, List, CheckCircle2, MessageCircle } from 'lucide-react';
+import {
+  Search,
+  SlidersHorizontal,
+  Map as MapIcon,
+  List,
+  CheckCircle2,
+  MessageCircle,
+  HelpCircle,
+  Car,
+} from 'lucide-react';
 import {
   TIRE_OFFERS,
   TIRE_WIDTHS,
@@ -7,14 +16,22 @@ import {
   TIRE_RIMS,
   TIRE_TYPES,
   CATEGORY_DEFAULT_SIZES,
+  WHATSAPP_NUMBER,
   haversineKm,
   TireOffer,
   TireType,
   SortMode,
 } from '../data/tiresData';
+import {
+  VEHICLE_BRANDS,
+  VEHICLES_CATALOG,
+  VehicleBrand,
+} from '../data/vehiclesData';
 import { SpotlightCard } from './SpotlightCard';
 import { MagneticButton } from './MagneticButton';
 import { RadarMap } from './RadarMap';
+import { TireMeasureGuideModal } from './TacticalModals';
+import { CustomSelect } from './CustomSelect';
 
 interface HeroSearcherProps {
   userLocation: [number, number];
@@ -55,7 +72,59 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
   const [onlyMount, setOnlyMount] = useState(false);
   const [mobileView, setMobileView] = useState<'lista' | 'mapa'>('lista');
   const [selectedId, setSelectedId] = useState<string>('urbano-boleita-galpon');
+  const [searchMode, setSearchMode] = useState<'medida' | 'vehiculo'>('medida');
+  const [brand, setBrand] = useState<VehicleBrand>('Chevrolet');
+  const [model, setModel] = useState<string>('Aveo');
+  const [year, setYear] = useState<string>('2006');
+  const [vehicleDetectedText, setVehicleDetectedText] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const currentBrandModels = VEHICLES_CATALOG[brand];
+  const currentModelSpec =
+    currentBrandModels.find((m) => m.model === model) || currentBrandModels[0];
+
+  const handleBrandChange = (newBrand: VehicleBrand) => {
+    setBrand(newBrand);
+    const firstSpec = VEHICLES_CATALOG[newBrand][0];
+    setModel(firstSpec.model);
+    if (!firstSpec.years.includes(year)) {
+      setYear(firstSpec.years[0]);
+    }
+    setWidth(firstSpec.width);
+    setProfile(firstSpec.profile);
+    setRim(firstSpec.rim);
+    onCategoryChange(firstSpec.category);
+    setVehicleDetectedText(
+      `Medida OEM verificada para ${newBrand} ${firstSpec.model} ${year}: ${firstSpec.width}/${firstSpec.profile} ${firstSpec.rim}`
+    );
+  };
+
+  const handleModelChange = (newModel: string) => {
+    setModel(newModel);
+    const spec = currentBrandModels.find((m) => m.model === newModel);
+    if (spec) {
+      setWidth(spec.width);
+      setProfile(spec.profile);
+      setRim(spec.rim);
+      onCategoryChange(spec.category);
+      setVehicleDetectedText(
+        `Medida OEM verificada para ${brand} ${newModel} ${year}: ${spec.width}/${spec.profile} ${spec.rim}`
+      );
+    }
+  };
+
+  const applyVehicleSearch = () => {
+    if (currentModelSpec) {
+      setWidth(currentModelSpec.width);
+      setProfile(currentModelSpec.profile);
+      setRim(currentModelSpec.rim);
+      onCategoryChange(currentModelSpec.category);
+      setVehicleDetectedText(
+        `Medida OEM verificada para ${brand} ${model} ${year}: ${currentModelSpec.width}/${currentModelSpec.profile} ${currentModelSpec.rim}`
+      );
+    }
+  };
 
   useEffect(() => {
     const defaults = CATEGORY_DEFAULT_SIZES[activeCategory];
@@ -104,10 +173,10 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
   return (
     <section
       id="buscador"
-      className="relative mx-auto max-w-7xl px-3 pt-5 pb-8 sm:px-6 lg:pt-6 xl:pl-16"
+      className="relative z-10 w-full pt-4"
     >
-      {/* Main Searcher Header Card */}
-      <div className="rounded-2xl glass-card p-5 sm:p-6">
+      {/* Main Searcher Header Card (z-30 so CustomSelect dropdowns float above results & map) */}
+      <div className="relative z-30 rounded-2xl glass-card p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#0047FF]/25 bg-[#F0F9FF] px-3 py-1 font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#0047FF]">
@@ -141,77 +210,149 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
           </div>
         </div>
 
-        {/* Size Selectors + Primary CTA */}
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-12">
-          <div className="lg:col-span-3">
-            <label className="block rounded-xl border border-[#0F1115]/10 bg-white/80 px-3.5 py-2">
-              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
-                1. ANCHO
-              </span>
-              <select
-                value={width}
-                onChange={(e) => setWidth(e.target.value)}
-                className="mt-0.5 w-full bg-transparent font-mono-tech text-base font-bold text-[#0F1115] outline-none cursor-pointer"
-              >
-                {TIRE_WIDTHS.map((w) => (
-                  <option key={w} value={w}>
-                    {w}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="lg:col-span-3">
-            <label className="block rounded-xl border border-[#0F1115]/10 bg-white/80 px-3.5 py-2">
-              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
-                2. PERFIL
-              </span>
-              <select
-                value={profile}
-                onChange={(e) => setProfile(e.target.value)}
-                className="mt-0.5 w-full bg-transparent font-mono-tech text-base font-bold text-[#0F1115] outline-none cursor-pointer"
-              >
-                {TIRE_PROFILES.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="lg:col-span-3">
-            <label className="block rounded-xl border border-[#0F1115]/10 bg-white/80 px-3.5 py-2">
-              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
-                3. RIN
-              </span>
-              <select
-                value={rim}
-                onChange={(e) => setRim(e.target.value)}
-                className="mt-0.5 w-full bg-transparent font-mono-tech text-base font-bold text-[#0F1115] outline-none cursor-pointer"
-              >
-                {TIRE_RIMS.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="sm:col-span-3 lg:col-span-3 flex">
-            <MagneticButton
+        {/* Search Mode Toggle + Help Link */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex rounded-xl border border-[#CBD5E1] bg-[#F1F5F9] p-1">
+            <button
+              type="button"
               onClick={() => {
-                if (filteredOffers[0]) setSelectedId(filteredOffers[0].id);
+                setSearchMode('medida');
+                setVehicleDetectedText(null);
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0047FF] px-5 py-3.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(0,71,255,0.3)] transition-colors hover:bg-[#003ce0]"
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                searchMode === 'medida'
+                  ? 'bg-[#0047FF] text-white shadow-xs'
+                  : 'text-[#475569] hover:text-[#1E293B]'
+              }`}
             >
-              <Search className="h-4 w-4" />
-              Buscar más cercano y barato
-            </MagneticButton>
+              Por Medida Exacta
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchMode('vehiculo')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                searchMode === 'vehiculo'
+                  ? 'bg-[#0047FF] text-white shadow-xs'
+                  : 'text-[#475569] hover:text-[#1E293B]'
+              }`}
+            >
+              <Car className="h-3.5 w-3.5" />
+              Por mi Vehículo
+            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] transition-colors hover:text-[#0047FF] cursor-pointer"
+          >
+            <HelpCircle className="h-3.5 w-3.5 text-[#0047FF]" />
+            ¿No sabes qué medida usa tu carro?
+          </button>
         </div>
+
+        {/* Selectors (By Size OR By Vehicle) + Primary CTA */}
+        {searchMode === 'medida' ? (
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-12">
+            <div className="lg:col-span-3">
+              <CustomSelect
+                label="1. ANCHO"
+                value={width}
+                options={TIRE_WIDTHS}
+                onChange={setWidth}
+                searchPlaceholder="Buscar ancho..."
+              />
+            </div>
+
+            <div className="lg:col-span-3">
+              <CustomSelect
+                label="2. PERFIL"
+                value={profile}
+                options={TIRE_PROFILES}
+                onChange={setProfile}
+                searchPlaceholder="Buscar perfil..."
+              />
+            </div>
+
+            <div className="lg:col-span-3">
+              <CustomSelect
+                label="3. RIN"
+                value={rim}
+                options={TIRE_RIMS}
+                onChange={setRim}
+                searchPlaceholder="Buscar rin..."
+              />
+            </div>
+
+            <div className="sm:col-span-3 lg:col-span-3 flex">
+              <MagneticButton
+                onClick={() => {
+                  if (filteredOffers[0]) setSelectedId(filteredOffers[0].id);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0047FF] px-5 py-3.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(0,71,255,0.3)] transition-colors hover:bg-[#003ce0]"
+              >
+                <Search className="h-4 w-4" />
+                Buscar más cercano y barato
+              </MagneticButton>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-12">
+            <div className="lg:col-span-3">
+              <CustomSelect
+                label="1. MARCA"
+                value={brand}
+                options={VEHICLE_BRANDS}
+                onChange={(val) => handleBrandChange(val as VehicleBrand)}
+                searchPlaceholder="Escribir marca..."
+                mono={false}
+              />
+            </div>
+
+            <div className="lg:col-span-3">
+              <CustomSelect
+                label="2. MODELO"
+                value={model}
+                options={currentBrandModels.map((m) => m.model)}
+                onChange={handleModelChange}
+                searchPlaceholder="Buscar modelo..."
+                mono={false}
+              />
+            </div>
+
+            <div className="lg:col-span-3">
+              <CustomSelect
+                label="3. AÑO"
+                value={year}
+                options={currentModelSpec.years}
+                onChange={(y) => {
+                  setYear(y);
+                  setVehicleDetectedText(
+                    `Medida OEM verificada para ${brand} ${model} ${y}: ${currentModelSpec.width}/${currentModelSpec.profile} ${currentModelSpec.rim}`
+                  );
+                }}
+                searchPlaceholder="Buscar año..."
+              />
+            </div>
+
+            <div className="sm:col-span-3 lg:col-span-3 flex">
+              <MagneticButton
+                onClick={applyVehicleSearch}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0047FF] px-5 py-3.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(0,71,255,0.3)] transition-colors hover:bg-[#003ce0]"
+              >
+                <Search className="h-4 w-4" />
+                Buscar para mi vehículo
+              </MagneticButton>
+            </div>
+          </div>
+        )}
+
+        {vehicleDetectedText && (
+          <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#059669]/25 bg-[#ECFDF5] px-3 py-1.5 font-mono-tech text-xs font-semibold text-[#059669]">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+            {vehicleDetectedText}
+          </div>
+        )}
       </div>
 
       {/* Mobile View Switcher */}
@@ -240,10 +381,10 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
       </div>
 
       {/* Results & Radar Map Split */}
-      <div className="mt-5 grid grid-cols-1 gap-5 lg:h-[640px] lg:grid-cols-12 lg:items-stretch">
+      <div className="relative z-10 mt-5 grid grid-cols-1 gap-5 lg:h-[600px] lg:grid-cols-12 lg:items-stretch lg:overflow-hidden">
         {/* Left Column: Filters + Result Cards */}
         <div
-          className={`flex h-full flex-col gap-3.5 lg:col-span-5 ${mobileView === 'mapa' ? 'hidden lg:flex' : 'flex'
+          className={`flex h-full flex-col gap-3.5 overflow-hidden lg:col-span-5 ${mobileView === 'mapa' ? 'hidden lg:flex' : 'flex'
             }`}
         >
           {/* Sort & Budget Filter Card */}
@@ -322,10 +463,23 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
           </div>
 
           {/* Result Cards with internal scroll synced to map */}
-          <div className="flex-1 space-y-3 overflow-y-auto pr-1.5">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1.5">
             {filteredOffers.length === 0 ? (
-              <div className="rounded-2xl glass-card p-6 text-center text-sm text-[#475569]">
-                No hay caucheras dentro de ese presupuesto. Sube el límite máximo para ver opciones.
+              <div className="rounded-2xl glass-card p-6 text-center space-y-3">
+                <p className="text-sm text-[#475569]">
+                  No hay cauchos dentro de ese presupuesto o medida exacta en pantalla.
+                </p>
+                <a
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                    `Hola TIRETRACK, quiero consultar disponibilidad exacta para la medida ${width}/${profile} ${rim} (${tireType}).`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#10B981] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#059669]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Consultar disponibilidad exacta por WhatsApp
+                </a>
               </div>
             ) : (
               filteredOffers.map((offer) => {
@@ -402,6 +556,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
           />
         </div>
       </div>
+      <TireMeasureGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </section>
   );
 };

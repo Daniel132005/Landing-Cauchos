@@ -73,7 +73,7 @@ export const WhyChooseUsBento: React.FC = () => {
     <section
       id="por-que-elegirnos"
       ref={sectionRef}
-      className="mx-auto max-w-7xl px-3 py-14 sm:px-6 lg:py-16 xl:pl-16"
+      className="w-full"
     >
       <div className="mb-10 max-w-2xl">
         <span className="inline-flex items-center gap-2 rounded-full glass-pill px-3 py-1 font-mono-tech text-[11px] font-semibold uppercase tracking-widest text-[#0047FF]">
