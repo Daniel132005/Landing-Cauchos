@@ -22,6 +22,7 @@ export function App() {
   const [maxBudget, setMaxBudget] = useState(190);
   const [userLocation, setUserLocation] = useState<[number, number]>(CARACAS_CENTER);
   const [gpsStatus, setGpsStatus] = useState<'default' | 'active' | 'denied'>('default');
+  const [gpsTriggerCount, setGpsTriggerCount] = useState(0);
   const watchIdRef = useRef<number | null>(null);
 
   const requestGps = () => {
@@ -33,6 +34,7 @@ export function App() {
       (pos) => {
         setUserLocation([pos.coords.latitude, pos.coords.longitude]);
         setGpsStatus('active');
+        setGpsTriggerCount((c) => c + 1);
         if (watchIdRef.current === null) {
           watchIdRef.current = navigator.geolocation.watchPosition(
             (p) => setUserLocation([p.coords.latitude, p.coords.longitude]),
@@ -49,6 +51,16 @@ export function App() {
   };
 
   useEffect(() => {
+    if ('permissions' in navigator) {
+      navigator.permissions
+        .query({ name: 'geolocation' })
+        .then((res) => {
+          if (res.state === 'granted') {
+            requestGps();
+          }
+        })
+        .catch(() => {});
+    }
     return () => {
       if (watchIdRef.current !== null && 'geolocation' in navigator) {
         navigator.geolocation.clearWatch(watchIdRef.current);
@@ -107,6 +119,7 @@ export function App() {
         <HeroSearcher
           userLocation={userLocation}
           gpsStatus={gpsStatus}
+          gpsTriggerCount={gpsTriggerCount}
           onRequestGps={requestGps}
           onOpenReserveModal={(offer) => setReserveOffer(offer)}
           activeCategory={activeCategory}

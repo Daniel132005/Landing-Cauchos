@@ -36,6 +36,7 @@ import { CustomSelect } from './CustomSelect';
 interface HeroSearcherProps {
   userLocation: [number, number];
   gpsStatus: 'default' | 'active' | 'denied';
+  gpsTriggerCount?: number;
   onRequestGps: () => void;
   onOpenReserveModal: (offer: TireOffer) => void;
   activeCategory: TireType;
@@ -57,6 +58,7 @@ const TireThumbSVG: React.FC = () => (
 
 export const HeroSearcher: React.FC<HeroSearcherProps> = ({
   userLocation,
+  gpsTriggerCount = 0,
   onRequestGps,
   onOpenReserveModal,
   activeCategory,
@@ -571,6 +573,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
             offers={filteredOffers}
             selectedOffer={selectedOffer}
             userLocation={userLocation}
+            gpsTriggerCount={gpsTriggerCount}
             onRequestGps={onRequestGps}
             onSelectOffer={(offer) => setSelectedId(offer.id)}
             onOpenReserveModal={onOpenReserveModal}

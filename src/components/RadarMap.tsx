@@ -9,6 +9,7 @@ interface RadarMapProps {
   offers: TireOffer[];
   selectedOffer: TireOffer | null;
   userLocation: [number, number];
+  gpsTriggerCount?: number;
   onRequestGps: () => void;
   onSelectOffer: (offer: TireOffer) => void;
   onOpenReserveModal: (offer: TireOffer) => void;
@@ -17,7 +18,8 @@ interface RadarMapProps {
 const MapFlyController: React.FC<{
   selectedOffer: TireOffer | null;
   userLocation: [number, number];
-}> = ({ selectedOffer, userLocation }) => {
+  gpsTriggerCount: number;
+}> = ({ selectedOffer, userLocation, gpsTriggerCount }) => {
   const map = useMap();
 
   useEffect(() => {
@@ -36,6 +38,15 @@ const MapFlyController: React.FC<{
       observer.disconnect();
     };
   }, [map]);
+
+  useEffect(() => {
+    const container = map.getContainer();
+    if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
+
+    if (gpsTriggerCount > 0 && Number.isFinite(userLocation[0]) && Number.isFinite(userLocation[1])) {
+      map.flyTo(userLocation, 14, { duration: 0.85, easeLinearity: 0.25 });
+    }
+  }, [gpsTriggerCount, userLocation, map]);
 
   useEffect(() => {
     const container = map.getContainer();
@@ -98,6 +109,7 @@ export const RadarMap: React.FC<RadarMapProps> = ({
   offers,
   selectedOffer,
   userLocation,
+  gpsTriggerCount = 0,
   onRequestGps,
   onSelectOffer,
   onOpenReserveModal,
@@ -108,7 +120,7 @@ export const RadarMap: React.FC<RadarMapProps> = ({
       <MapContainer
         center={[10.4880, -66.8550]}
         zoom={13}
-        minZoom={12}
+        minZoom={5}
         zoomControl={false}
         attributionControl={true}
         className="absolute inset-0 z-0 h-full w-full"
@@ -118,7 +130,11 @@ export const RadarMap: React.FC<RadarMapProps> = ({
           attribution="&copy; OpenStreetMap"
         />
 
-        <MapFlyController selectedOffer={selectedOffer} userLocation={userLocation} />
+        <MapFlyController
+          selectedOffer={selectedOffer}
+          userLocation={userLocation}
+          gpsTriggerCount={gpsTriggerCount}
+        />
 
         {/* Real GPS Radius Rings (1km, 3km, 5km) */}
         <Circle
