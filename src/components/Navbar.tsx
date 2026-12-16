@@ -58,35 +58,37 @@ export const Navbar: React.FC<NavbarProps> = ({
             e.preventDefault();
             handleNav('buscador');
           }}
-          className="flex items-center gap-3 group"
+          className="flex items-center gap-2.5 group"
         >
           <svg
-            width="34"
-            height="34"
-            viewBox="0 0 36 36"
+            viewBox="0 0 64 46"
             fill="none"
-            className="shrink-0"
+            className="h-8 w-auto shrink-0"
             aria-hidden="true"
           >
+            {/* Left T (#0F1115) with tire-tread cutouts */}
             <path
-              d="M27.5 10.5 A 13 13 0 1 0 30.8 19.5"
-              stroke="#0F1115"
-              strokeWidth="2.5"
-              strokeLinecap="round"
+              d="M6 4H34L31 12H22L13 42H5L14 12H3L6 4Z"
+              fill="#0F1115"
             />
-            <line x1="12" y1="14" x2="17" y2="11" stroke="#0F1115" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="11" y1="20" x2="18" y2="16" stroke="#0F1115" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="14" y1="25" x2="21" y2="21" stroke="#0F1115" strokeWidth="2.5" strokeLinecap="round" />
-            <circle cx="28" cy="8" r="3.5" fill="#0047FF" />
-            <circle cx="28" cy="8" r="6" stroke="#0047FF" strokeWidth="1.2" opacity="0.35" />
+            <path d="M10 4L14 10M19 4L23 10M28 4L31 9" stroke="#FFFFFF" strokeWidth="2.2" />
+            <path d="M9 22L15 24M6 31L12 33" stroke="#FFFFFF" strokeWidth="2.2" />
+
+            {/* Right T (#0047FF) with speed-stripe cutouts */}
+            <path
+              d="M37 4H61L58 12H49L40 42H32L41 12H34L37 4Z"
+              fill="#0047FF"
+            />
+            <path d="M44 4L36 42" stroke="#FFFFFF" strokeWidth="2" />
+            <path d="M35 12H59" stroke="#FFFFFF" strokeWidth="1.6" />
           </svg>
           <div className="flex flex-col">
-            <span className="font-display text-base font-bold tracking-tight">
+            <span className="font-display text-[18px] font-extrabold leading-none tracking-tight">
               <span className="text-[#0F1115]">TIRE</span>
               <span className="text-[#0047FF]">TRACK</span>
             </span>
-            <span className="font-mono-tech text-[9px] tracking-[0.14em] text-[#64748B]">
-              IMPORTACIÓN Y TELEMETRÍA DE CAUCHOS
+            <span className="mt-1 font-mono-tech text-[8px] leading-none tracking-[0.16em] text-[#64748B]">
+              PRECIO DE GALPÓN
             </span>
           </div>
         </a>
@@ -137,10 +139,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-1.5 rounded-xl bg-[#10B981] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#059669] md:inline-flex"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] px-3 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#059669] lg:px-3.5"
           >
             <MessageCircle className="h-3.5 w-3.5" />
-            Cotizar por WhatsApp
+            <span className="lg:hidden">Cotizar</span>
+            <span className="hidden lg:inline">Cotizar por WhatsApp</span>
           </a>
 
           {/* Mobile Menu Toggle */}
@@ -158,12 +161,19 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileOpen && (
         <div className="mx-auto mt-2 max-w-7xl rounded-2xl glass-card p-4 lg:hidden">
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 rounded-full glass-pill px-3 py-1.5 self-start sm:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onRequestGps();
+              }}
+              className="flex items-center gap-2 rounded-full glass-pill px-3 py-1.5 self-start sm:hidden cursor-pointer"
+            >
               <span className="h-2 w-2 rounded-full bg-[#059669]" />
               <span className="font-mono-tech text-[11px] font-medium text-[#0F1115]">
-                Caracas • GPS Activo
+                {gpsStatus === 'active' ? 'GPS Real • Conectado' : 'Caracas • Activar GPS'}
               </span>
-            </div>
+            </button>
             {navLinks.map((link) => (
               <button
                 key={link.id}

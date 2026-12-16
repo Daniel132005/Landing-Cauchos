@@ -11,6 +11,7 @@ import { BrakingTelemetrySection } from './components/BrakingTelemetrySection';
 import { WhyChooseUsBento } from './components/WhyChooseUsBento';
 import { FinalCtaAndFooter, Footer } from './components/FinalCtaAndFooter';
 import { ReserveModal } from './components/TacticalModals';
+import { TechnicalWallpaper } from './components/TechnicalWallpaper';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -88,11 +89,8 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#E6E9EF] text-[#0F1115] bg-tech-grid">
-      {/* Subtle Ambient Telemetry Glow */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[420px] w-[680px] -translate-x-1/2 rounded-full bg-[#0047FF]/[0.06] blur-[140px]" />
-      </div>
+    <div className="relative min-h-screen w-full overflow-x-hidden text-[#0F1115]">
+      <TechnicalWallpaper />
 
       {/* Left-Edge Caliper Telemetry Ruler */}
       <TelemetryRuler />

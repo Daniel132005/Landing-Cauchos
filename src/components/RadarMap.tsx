@@ -38,12 +38,15 @@ const MapFlyController: React.FC<{
   }, [map]);
 
   useEffect(() => {
-    if (selectedOffer) {
+    const container = map.getContainer();
+    if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
+
+    if (selectedOffer && Number.isFinite(selectedOffer.lat) && Number.isFinite(selectedOffer.lng)) {
       map.flyTo([selectedOffer.lat, selectedOffer.lng], 14, {
         duration: 0.85,
         easeLinearity: 0.25,
       });
-    } else {
+    } else if (Number.isFinite(userLocation[0]) && Number.isFinite(userLocation[1])) {
       map.flyTo(userLocation, 13, { duration: 0.7 });
     }
   }, [selectedOffer, userLocation, map]);
@@ -100,7 +103,7 @@ export const RadarMap: React.FC<RadarMapProps> = ({
   onOpenReserveModal,
 }) => {
   return (
-    <div className="relative flex h-[520px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/90 bg-[#F4F6F9] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.08)] lg:h-full">
+    <div className="relative flex h-[420px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/90 bg-[#F4F6F9] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.08)] lg:h-full">
       {/* Real Interactive Leaflet Map */}
       <MapContainer
         center={[10.4880, -66.8550]}
@@ -193,8 +196,8 @@ export const RadarMap: React.FC<RadarMapProps> = ({
 
       {/* Bottom Floating Telemetry HUD */}
       {selectedOffer && (
-        <div className="relative z-20 mt-auto p-4">
-          <div className="rounded-2xl glass-card p-4">
+        <div className="absolute bottom-3 inset-x-3 z-20">
+          <div className="rounded-2xl glass-card p-3.5 sm:p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <div className="flex items-center gap-2.5">

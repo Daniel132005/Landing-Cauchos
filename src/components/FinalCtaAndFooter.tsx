@@ -12,7 +12,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
 }) => {
   return (
     <section className="w-full">
-      <div className="relative overflow-hidden rounded-3xl glass-card border-[#0047FF]/30 p-8 sm:p-12">
+      <div className="relative overflow-hidden rounded-3xl glass-card border-[#0047FF]/30 p-5 sm:p-10">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#0047FF]/10 blur-[90px]" />
 
         <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
@@ -29,7 +29,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-row items-center gap-4 shrink-0">
+          <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4 shrink-0">
             <MagneticButton
               onClick={onScrollToSearch}
               className="inline-flex items-center gap-2 rounded-xl bg-[#0047FF] px-6 py-3.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(0,71,255,0.3)] hover:bg-[#003ce0]"
@@ -58,7 +58,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="w-full border-t border-[#0F1115]/10 bg-white/60 backdrop-blur-md">
+    <footer className="w-full border-t border-slate-900/10 bg-white/70 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-8 md:flex-row xl:pl-16">
           <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
             <span className="font-display text-sm font-bold tracking-tight">

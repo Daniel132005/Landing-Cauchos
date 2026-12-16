@@ -177,7 +177,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
     >
       {/* Main Searcher Header Card (z-30 so CustomSelect dropdowns float above results & map) */}
       <div className="relative z-30 rounded-2xl glass-card p-5 sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#0047FF]/25 bg-[#F0F9FF] px-3 py-1 font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#0047FF]">
               IMPORTADORES DIRECTOS • PRECIO DE GALPÓN EN CARACAS
@@ -190,24 +190,7 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
             </p>
           </div>
 
-          {/* Tire Type Pills - Single horizontal line */}
-          <div className="flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl bg-[#E6E9EF]/80 p-1 border border-[#0F1115]/10 shrink-0">
-            {TIRE_TYPES.map((type) => {
-              const active = tireType === type;
-              return (
-                <button
-                  key={type}
-                  onClick={() => handleCategoryChange(type)}
-                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${active
-                    ? 'bg-[#0F1115] text-white shadow-sm'
-                    : 'text-[#475569] hover:text-[#0F1115]'
-                    }`}
-                >
-                  {type}
-                </button>
-              );
-            })}
-          </div>
+          {/* Tire Type 2x2 Matrix removed for clean Hero header */}
         </div>
 
         {/* Search Mode Toggle + Help Link */}
@@ -381,73 +364,91 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
       </div>
 
       {/* Results & Radar Map Split */}
-      <div className="relative z-10 mt-5 grid grid-cols-1 gap-5 lg:h-[600px] lg:grid-cols-12 lg:items-stretch lg:overflow-hidden">
+      <div className="relative z-10 mt-5 grid h-auto min-w-0 grid-cols-1 gap-5 overflow-visible lg:h-[64vh] lg:min-h-[480px] lg:max-h-[660px] lg:grid-cols-12 lg:items-stretch lg:overflow-hidden">
         {/* Left Column: Filters + Result Cards */}
         <div
-          className={`flex h-full flex-col gap-3.5 overflow-hidden lg:col-span-5 ${mobileView === 'mapa' ? 'hidden lg:flex' : 'flex'
+          className={`flex min-w-0 flex-col gap-3.5 lg:col-span-5 lg:h-full lg:overflow-hidden ${mobileView === 'mapa' ? 'hidden lg:flex' : 'flex'
             }`}
         >
-          {/* Sort & Budget Filter Card */}
+          {/* Sort & Budget Filter Card (Compact & Symmetric) */}
           <div className="shrink-0 rounded-2xl glass-card p-3.5 space-y-3">
-            <div className="flex flex-wrap items-center gap-1.5">
+            {/* Row 1: 3-Column Segmented Sort Control */}
+            <div className="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
               <button
                 onClick={() => setSortMode('optimo')}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${sortMode === 'optimo'
-                  ? 'bg-[#0F1115] text-white'
-                  : 'bg-[#0F1115]/5 text-[#475569] hover:text-[#0F1115]'
-                  }`}
+                className={`w-full rounded-lg py-1.5 text-center text-xs font-semibold transition-colors cursor-pointer ${
+                  sortMode === 'optimo'
+                    ? 'bg-[#0F1115] text-white shadow-xs'
+                    : 'text-[#475569] hover:text-[#1E293B]'
+                }`}
               >
-                Óptimo (Precio + Distancia)
+                Recomendado
               </button>
               <button
                 onClick={() => setSortMode('barato')}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${sortMode === 'barato'
-                  ? 'bg-[#0F1115] text-white'
-                  : 'bg-[#0F1115]/5 text-[#475569] hover:text-[#0F1115]'
-                  }`}
+                className={`w-full rounded-lg py-1.5 text-center text-xs font-semibold transition-colors cursor-pointer ${
+                  sortMode === 'barato'
+                    ? 'bg-[#0F1115] text-white shadow-xs'
+                    : 'text-[#475569] hover:text-[#1E293B]'
+                }`}
               >
-                Más Barato
+                Menor Precio
               </button>
               <button
                 onClick={() => setSortMode('cercano')}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${sortMode === 'cercano'
-                  ? 'bg-[#0F1115] text-white'
-                  : 'bg-[#0F1115]/5 text-[#475569] hover:text-[#0F1115]'
-                  }`}
+                className={`w-full rounded-lg py-1.5 text-center text-xs font-semibold transition-colors cursor-pointer ${
+                  sortMode === 'cercano'
+                    ? 'bg-[#0F1115] text-white shadow-xs'
+                    : 'text-[#475569] hover:text-[#1E293B]'
+                }`}
               >
                 Más Cercano
               </button>
-              <button
-                onClick={() => setOnlyMount(!onlyMount)}
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${onlyMount
-                  ? 'bg-[#0047FF]/10 text-[#0047FF] border border-[#0047FF]/40'
-                  : 'bg-[#0F1115]/5 text-[#475569] hover:text-[#0F1115]'
-                  }`}
-              >
-                <CheckCircle2 className="h-3 w-3" />
-                Incluye Montaje y Balanceo
-              </button>
             </div>
 
-            <div className="pt-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1.5 font-medium text-[#475569]">
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#0047FF]" />
-                  Presupuesto máximo por caucho
-                </span>
-                <span className="font-mono-tech font-bold text-[#0F1115]">
-                  Hasta ${maxBudget}
-                </span>
+            {/* Row 2: Budget Slider + Mount Toggle Switch (stacks on < sm) */}
+            <div className="flex flex-col items-stretch justify-between gap-3 border-t border-slate-200/70 pt-3 sm:flex-row sm:items-center sm:gap-4">
+              <div className="flex-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 font-medium text-[#475569]">
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#0047FF]" />
+                    Presupuesto
+                  </span>
+                  <span className="font-mono-tech font-bold text-[#0F1115]">
+                    Máx: ${maxBudget}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={70}
+                  max={200}
+                  step={5}
+                  value={maxBudget}
+                  onChange={(e) => onMaxBudgetChange(Number(e.target.value))}
+                  className="telemetry-slider mt-2 w-full"
+                />
               </div>
-              <input
-                type="range"
-                min={70}
-                max={200}
-                step={5}
-                value={maxBudget}
-                onChange={(e) => onMaxBudgetChange(Number(e.target.value))}
-                className="telemetry-slider mt-2.5 w-full"
-              />
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={onlyMount}
+                onClick={() => setOnlyMount(!onlyMount)}
+                className="flex shrink-0 items-center gap-2 cursor-pointer"
+              >
+                <span className="text-xs font-semibold text-[#1E293B]">Montaje incluido</span>
+                <span
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                    onlyMount ? 'bg-[#0047FF]' : 'bg-slate-300'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+                      onlyMount ? 'translate-x-4.5' : 'translate-x-1'
+                    }`}
+                  />
+                </span>
+              </button>
             </div>
           </div>
 
@@ -495,21 +496,21 @@ export const HeroSearcher: React.FC<HeroSearcherProps> = ({
                     <SpotlightCard
                       active={isSelected}
                       onClick={() => setSelectedId(offer.id)}
-                      className="cursor-pointer p-4"
+                      className="cursor-pointer p-3.5"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-3">
+                      <div className="flex items-start justify-between gap-2 sm:gap-3">
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3">
                           <TireThumbSVG />
-                          <div>
+                          <div className="min-w-0 flex-1">
                             {isGalpon ? (
-                              <span className="mb-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 font-mono-tech text-[10px] font-medium uppercase tracking-wide text-blue-700">
-                                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-                                GALPÓN CENTRAL • RETIRO DIRECTO
+                              <span className="mb-1 inline-flex max-w-full items-center gap-1.5 truncate rounded-md border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 font-mono-tech text-[9px] font-medium uppercase tracking-wide text-blue-700 sm:px-2.5 sm:text-[10px]">
+                                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                                <span className="truncate">GALPÓN CENTRAL • RETIRO DIRECTO</span>
                               </span>
                             ) : (
-                              <span className="mb-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-900/15 bg-slate-900/5 px-2.5 py-0.5 font-mono-tech text-[10px] font-medium uppercase tracking-wide text-slate-700">
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
-                                TALLER ALIADO • DESPACHO 45 MIN
+                              <span className="mb-1 inline-flex max-w-full items-center gap-1.5 truncate rounded-md border border-slate-900/15 bg-slate-900/5 px-2 py-0.5 font-mono-tech text-[9px] font-medium uppercase tracking-wide text-slate-700 sm:px-2.5 sm:text-[10px]">
+                                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
+                                <span className="truncate">TALLER ALIADO • DESPACHO 45 MIN</span>
                               </span>
                             )}
                             <h3 className="font-display text-sm font-bold text-[#0F1115] sm:text-base">
