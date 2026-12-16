@@ -42,7 +42,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
 
               <a
                 href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                  'Hola CAUCHOTRACK, quiero cotizar cauchos directo de galpón.'
+                  'Hola TIRETRACK, quiero cotizar cauchos directo de galpón.'
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -60,10 +60,11 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
       <footer className="border-t border-[#0F1115]/10 bg-white/60 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-8 md:flex-row xl:pl-16">
           <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-            <span className="font-display text-sm font-bold tracking-[0.14em] text-[#0F1115]">
-              CAUCHOTRACK
+            <span className="font-display text-sm font-bold tracking-tight">
+              <span className="text-[#0F1115]">TIRE</span>
+              <span className="text-[#0047FF]">TRACK</span>
             </span>
-            <span className="font-mono-tech text-xs text-[#475569]">
+            <span className="font-mono-tech text-xs text-[#64748B]">
               • © {new Date().getFullYear()}
             </span>
           </div>

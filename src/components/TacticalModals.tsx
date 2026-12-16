@@ -30,7 +30,7 @@ export const ReserveModal: React.FC<ReserveModalProps> = ({
     const mapsLink = `https://www.google.com/maps?q=${userLocation[0]},${userLocation[1]}`;
     const vehiclePart = vehicleNote.trim() ? ` Vehículo: ${vehicleNote.trim()}.` : '';
 
-    const message = `Hola CAUCHOTRACK, quiero apartar: ${quantity}x ${offer.model} (${measure}) - Total: $${total.toFixed(
+    const message = `Hola TIRETRACK, quiero apartar: ${quantity}x ${offer.model} (${measure}) - Total: $${total.toFixed(
       2
     )}. Modalidad: ${modalityText}.${vehiclePart} Mi ubicación GPS: ${mapsLink}`;
 
@@ -167,7 +167,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ open, onClose }) => 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const message = `Hola CAUCHOTRACK, quiero afiliar mi cauchera como punto de instalación aliado. Taller: ${shopName.trim()} | Zona/Dirección: ${zone.trim()} | Teléfono/WhatsApp: ${phone.trim()}`;
+    const message = `Hola TIRETRACK, quiero afiliar mi cauchera como punto de instalación aliado. Taller: ${shopName.trim()} | Zona/Dirección: ${zone.trim()} | Teléfono/WhatsApp: ${phone.trim()}`;
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
     setSubmitted(true);

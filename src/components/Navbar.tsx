@@ -51,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       }`}
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between rounded-2xl glass-card px-4 py-2.5 sm:px-5">
-        {/* Geometric Logo */}
+        {/* Minimalist Geometric TIRETRACK Logo (No black box) */}
         <a
           href="#buscador"
           onClick={(e) => {
@@ -60,23 +60,33 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           className="flex items-center gap-3 group"
         >
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F1115] shadow-sm">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z"
-                stroke="#0047FF"
-                strokeWidth="2"
-              />
-              <circle cx="12" cy="12" r="4" stroke="#FFFFFF" strokeWidth="1.6" />
-              <circle cx="12" cy="12" r="1.4" fill="#0047FF" />
-            </svg>
-          </div>
+          <svg
+            width="34"
+            height="34"
+            viewBox="0 0 36 36"
+            fill="none"
+            className="shrink-0"
+            aria-hidden="true"
+          >
+            <path
+              d="M27.5 10.5 A 13 13 0 1 0 30.8 19.5"
+              stroke="#0F1115"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <line x1="12" y1="14" x2="17" y2="11" stroke="#0F1115" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="11" y1="20" x2="18" y2="16" stroke="#0F1115" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="14" y1="25" x2="21" y2="21" stroke="#0F1115" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="28" cy="8" r="3.5" fill="#0047FF" />
+            <circle cx="28" cy="8" r="6" stroke="#0047FF" strokeWidth="1.2" opacity="0.35" />
+          </svg>
           <div className="flex flex-col">
-            <span className="font-display text-sm font-bold tracking-[0.14em] text-[#0F1115]">
-              CAUCHOTRACK
+            <span className="font-display text-base font-bold tracking-tight">
+              <span className="text-[#0F1115]">TIRE</span>
+              <span className="text-[#0047FF]">TRACK</span>
             </span>
-            <span className="font-mono-tech text-[9px] tracking-[0.18em] text-[#475569]">
-              TELEMETRÍA DE CAUCHOS
+            <span className="font-mono-tech text-[9px] tracking-[0.14em] text-[#64748B]">
+              IMPORTACIÓN Y TELEMETRÍA DE CAUCHOS
             </span>
           </div>
         </a>
@@ -123,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <a
             href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-              'Hola CAUCHOTRACK, quiero cotizar cauchos directo de galpón.'
+              'Hola TIRETRACK, quiero cotizar cauchos directo de galpón.'
             )}`}
             target="_blank"
             rel="noopener noreferrer"
