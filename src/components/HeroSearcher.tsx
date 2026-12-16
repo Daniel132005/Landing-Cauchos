@@ -1,0 +1,407 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, SlidersHorizontal, Map as MapIcon, List, CheckCircle2, MessageCircle } from 'lucide-react';
+import {
+  TIRE_OFFERS,
+  TIRE_WIDTHS,
+  TIRE_PROFILES,
+  TIRE_RIMS,
+  TIRE_TYPES,
+  CATEGORY_DEFAULT_SIZES,
+  haversineKm,
+  TireOffer,
+  TireType,
+  SortMode,
+} from '../data/tiresData';
+import { SpotlightCard } from './SpotlightCard';
+import { MagneticButton } from './MagneticButton';
+import { RadarMap } from './RadarMap';
+
+interface HeroSearcherProps {
+  userLocation: [number, number];
+  gpsStatus: 'default' | 'active' | 'denied';
+  onRequestGps: () => void;
+  onOpenReserveModal: (offer: TireOffer) => void;
+  activeCategory: TireType;
+  onCategoryChange: (type: TireType) => void;
+  maxBudget: number;
+  onMaxBudgetChange: (val: number) => void;
+}
+
+const TireThumbSVG: React.FC = () => (
+  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E6E9EF] border border-[#0F1115]/10">
+    <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <circle cx="18" cy="18" r="14" stroke="#1E2229" strokeWidth="6" />
+      <circle cx="18" cy="18" r="14" stroke="#94A3B8" strokeWidth="1" strokeDasharray="3 2" />
+      <circle cx="18" cy="18" r="8" stroke="#0F1115" strokeWidth="1.2" />
+      <circle cx="18" cy="18" r="2.5" fill="#0047FF" />
+    </svg>
+  </div>
+);
+
+export const HeroSearcher: React.FC<HeroSearcherProps> = ({
+  userLocation,
+  onRequestGps,
+  onOpenReserveModal,
+  activeCategory,
+  onCategoryChange,
+  maxBudget,
+  onMaxBudgetChange,
+}) => {
+  const [width, setWidth] = useState('205');
+  const [profile, setProfile] = useState('55');
+  const [rim, setRim] = useState('R16');
+  const tireType = activeCategory;
+  const [sortMode, setSortMode] = useState<SortMode>('optimo');
+  const [onlyMount, setOnlyMount] = useState(false);
+  const [mobileView, setMobileView] = useState<'lista' | 'mapa'>('lista');
+  const [selectedId, setSelectedId] = useState<string>('urbano-boleita-galpon');
+  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  useEffect(() => {
+    const defaults = CATEGORY_DEFAULT_SIZES[activeCategory];
+    setWidth(defaults.width);
+    setProfile(defaults.profile);
+    setRim(defaults.rim);
+  }, [activeCategory]);
+
+  const handleCategoryChange = (type: TireType) => {
+    onCategoryChange(type);
+  };
+
+  useEffect(() => {
+    const el = cardRefs.current[selectedId];
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [selectedId]);
+
+  const filteredOffers = useMemo(() => {
+    const withLiveDistance = TIRE_OFFERS.map((o) => {
+      const km = haversineKm(userLocation[0], userLocation[1], o.lat, o.lng);
+      const mins = Math.max(2, Math.round(km * 3.2));
+      return { ...o, distanceKm: km, driveMinutes: mins };
+    });
+
+    const list = withLiveDistance.filter((o) => {
+      if (o.category !== tireType) return false;
+      if (o.price > maxBudget) return false;
+      if (onlyMount && !o.includesInstallation) return false;
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortMode === 'barato') return a.price - b.price;
+      if (sortMode === 'cercano') return a.distanceKm - b.distanceKm;
+      const scoreA = a.price * 0.65 + a.distanceKm * 12;
+      const scoreB = b.price * 0.65 + b.distanceKm * 12;
+      return scoreA - scoreB;
+    });
+  }, [tireType, sortMode, onlyMount, maxBudget, userLocation]);
+
+  const selectedOffer =
+    filteredOffers.find((o) => o.id === selectedId) || filteredOffers[0] || null;
+
+  return (
+    <section
+      id="buscador"
+      className="relative mx-auto max-w-7xl px-3 pt-5 pb-8 sm:px-6 lg:pt-6 xl:pl-16"
+    >
+      {/* Main Searcher Header Card */}
+      <div className="rounded-2xl glass-card p-5 sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#0047FF]/25 bg-[#F0F9FF] px-3 py-1 font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#0047FF]">
+              IMPORTADORES DIRECTOS • PRECIO DE GALPÓN EN CARACAS
+            </span>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F1115] sm:text-3xl">
+              Encuentra el caucho exacto al mejor precio cerca de ti
+            </h1>
+            <p className="mt-1 text-xs text-[#475569] sm:text-sm">
+              Precios directos de importador en nuestro galpón central o con despacho inmediato a tu taller aliado más cercano
+            </p>
+          </div>
+
+          {/* Tire Type Pills - Single horizontal line */}
+          <div className="flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl bg-[#E6E9EF]/80 p-1 border border-[#0F1115]/10 shrink-0">
+            {TIRE_TYPES.map((type) => {
+              const active = tireType === type;
+              return (
+                <button
+                  key={type}
+                  onClick={() => handleCategoryChange(type)}
+                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${active
+                    ? 'bg-[#0F1115] text-white shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F1115]'
+                    }`}
+                >
+                  {type}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Size Selectors + Primary CTA */}
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-12">
+          <div className="lg:col-span-3">
+            <label className="block rounded-xl border border-[#0F1115]/10 bg-white/80 px-3.5 py-2">
+              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                1. ANCHO
+              </span>
+              <select
+                value={width}
+                onChange={(e) => setWidth(e.target.value)}
+                className="mt-0.5 w-full bg-transparent font-mono-tech text-base font-bold text-[#0F1115] outline-none cursor-pointer"
+              >
+                {TIRE_WIDTHS.map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="lg:col-span-3">
+            <label className="block rounded-xl border border-[#0F1115]/10 bg-white/80 px-3.5 py-2">
+              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                2. PERFIL
+              </span>
+              <select
+                value={profile}
+                onChange={(e) => setProfile(e.target.value)}
+                className="mt-0.5 w-full bg-transparent font-mono-tech text-base font-bold text-[#0F1115] outline-none cursor-pointer"
+              >
+                {TIRE_PROFILES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="lg:col-span-3">
+            <label className="block rounded-xl border border-[#0F1115]/10 bg-white/80 px-3.5 py-2">
+              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                3. RIN
+              </span>
+              <select
+                value={rim}
+                onChange={(e) => setRim(e.target.value)}
+                className="mt-0.5 w-full bg-transparent font-mono-tech text-base font-bold text-[#0F1115] outline-none cursor-pointer"
+              >
+                {TIRE_RIMS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="sm:col-span-3 lg:col-span-3 flex">
+            <MagneticButton
+              onClick={() => {
+                if (filteredOffers[0]) setSelectedId(filteredOffers[0].id);
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0047FF] px-5 py-3.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(0,71,255,0.3)] transition-colors hover:bg-[#003ce0]"
+            >
+              <Search className="h-4 w-4" />
+              Buscar más cercano y barato
+            </MagneticButton>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile View Switcher */}
+      <div className="mt-4 flex items-center justify-between lg:hidden">
+        <span className="font-mono-tech text-xs text-[#475569]">
+          {filteredOffers.length} caucheras • {width}/{profile} {rim}
+        </span>
+        <div className="flex rounded-xl glass-pill p-1">
+          <button
+            onClick={() => setMobileView('lista')}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${mobileView === 'lista' ? 'bg-[#0047FF] text-white' : 'text-[#475569]'
+              }`}
+          >
+            <List className="h-3.5 w-3.5" />
+            Lista
+          </button>
+          <button
+            onClick={() => setMobileView('mapa')}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${mobileView === 'mapa' ? 'bg-[#0047FF] text-white' : 'text-[#475569]'
+              }`}
+          >
+            <MapIcon className="h-3.5 w-3.5" />
+            Mapa Radar
+          </button>
+        </div>
+      </div>
+
+      {/* Results & Radar Map Split */}
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:h-[640px] lg:grid-cols-12 lg:items-stretch">
+        {/* Left Column: Filters + Result Cards */}
+        <div
+          className={`flex h-full flex-col gap-3.5 lg:col-span-5 ${mobileView === 'mapa' ? 'hidden lg:flex' : 'flex'
+            }`}
+        >
+          {/* Sort & Budget Filter Card */}
+          <div className="shrink-0 rounded-2xl glass-card p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                onClick={() => setSortMode('optimo')}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${sortMode === 'optimo'
+                  ? 'bg-[#0F1115] text-white'
+                  : 'bg-[#0F1115]/5 text-[#475569] hover:text-[#0F1115]'
+                  }`}
+              >
+                Óptimo (Precio + Distancia)
+              </button>
+              <button
+                onClick={() => setSortMode('barato')}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${sortMode === 'barato'
+                  ? 'bg-[#0F1115] text-white'
+                  : 'bg-[#0F1115]/5 text-[#475569] hover:text-[#0F1115]'
+                  }`}
+              >
+                Más Barato
+              </button>
+              <button
+                onClick={() => setSortMode('cercano')}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${sortMode === 'cercano'
+                  ? 'bg-[#0F1115] text-white'
+                  : 'bg-[#0F1115]/5 text-[#475569] hover:text-[#0F1115]'
+                  }`}
+              >
+                Más Cercano
+              </button>
+              <button
+                onClick={() => setOnlyMount(!onlyMount)}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${onlyMount
+                  ? 'bg-[#0047FF]/10 text-[#0047FF] border border-[#0047FF]/40'
+                  : 'bg-[#0F1115]/5 text-[#475569] hover:text-[#0F1115]'
+                  }`}
+              >
+                <CheckCircle2 className="h-3 w-3" />
+                Incluye Montaje y Balanceo
+              </button>
+            </div>
+
+            <div className="pt-1">
+              <div className="flex items-center justify-between text-xs">
+                <span className="flex items-center gap-1.5 font-medium text-[#475569]">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#0047FF]" />
+                  Presupuesto máximo por caucho
+                </span>
+                <span className="font-mono-tech font-bold text-[#0F1115]">
+                  Hasta ${maxBudget}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={70}
+                max={200}
+                step={5}
+                value={maxBudget}
+                onChange={(e) => onMaxBudgetChange(Number(e.target.value))}
+                className="telemetry-slider mt-2.5 w-full"
+              />
+            </div>
+          </div>
+
+          {/* Results Count */}
+          <div className="hidden shrink-0 items-center justify-between px-1 font-mono-tech text-xs text-[#475569] lg:flex">
+            <span>
+              {filteredOffers.length} puntos disponibles para{' '}
+              <strong className="text-[#0F1115]">
+                {width}/{profile} {rim}
+              </strong>
+            </span>
+            <span>RADIO 5 KM</span>
+          </div>
+
+          {/* Result Cards with internal scroll synced to map */}
+          <div className="flex-1 space-y-3 overflow-y-auto pr-1.5">
+            {filteredOffers.length === 0 ? (
+              <div className="rounded-2xl glass-card p-6 text-center text-sm text-[#475569]">
+                No hay caucheras dentro de ese presupuesto. Sube el límite máximo para ver opciones.
+              </div>
+            ) : (
+              filteredOffers.map((offer) => {
+                const isSelected = selectedOffer?.id === offer.id;
+                const isGalpon = offer.pointType === 'galpon';
+                return (
+                  <div
+                    key={offer.id}
+                    ref={(el) => {
+                      cardRefs.current[offer.id] = el;
+                    }}
+                  >
+                    <SpotlightCard
+                      active={isSelected}
+                      onClick={() => setSelectedId(offer.id)}
+                      className="cursor-pointer p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                          <TireThumbSVG />
+                          <div>
+                            {isGalpon ? (
+                              <span className="mb-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 font-mono-tech text-[10px] font-medium uppercase tracking-wide text-blue-700">
+                                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                                GALPÓN CENTRAL • RETIRO DIRECTO
+                              </span>
+                            ) : (
+                              <span className="mb-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-900/15 bg-slate-900/5 px-2.5 py-0.5 font-mono-tech text-[10px] font-medium uppercase tracking-wide text-slate-700">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+                                TALLER ALIADO • DESPACHO 45 MIN
+                              </span>
+                            )}
+                            <h3 className="font-display text-sm font-bold text-[#0F1115] sm:text-base">
+                              {offer.model}
+                            </h3>
+                            <p className="font-mono-tech text-xs text-[#475569]">
+                              {offer.width}/{offer.profile} {offer.rim} {offer.loadIndex}
+                            </p>
+                            <p className="mt-1.5 text-xs text-[#475569]">
+                              {offer.shopName} • {offer.distanceKm} km • {offer.driveMinutes} min
+                            </p>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            <span className="block font-mono-tech text-lg font-bold text-[#0F1115] sm:text-xl">
+                              ${offer.price.toFixed(2)}
+                            </span>
+                            <span className="mt-2 inline-block font-mono-tech text-[11px] font-semibold text-[#059669]">
+                              {offer.stock} disponibles
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </SpotlightCard>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Interactive Light Radar Map */}
+        <div
+          className={`h-full lg:col-span-7 ${mobileView === 'lista' ? 'hidden lg:block' : 'block'
+            }`}
+        >
+          <RadarMap
+            offers={filteredOffers}
+            selectedOffer={selectedOffer}
+            userLocation={userLocation}
+            onRequestGps={onRequestGps}
+            onSelectOffer={(offer) => setSelectedId(offer.id)}
+            onOpenReserveModal={onOpenReserveModal}
+          />
+        </div>
+      </div>
+    </section>
+  );
+};
